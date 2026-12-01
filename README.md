@@ -26,10 +26,11 @@ This guide walks you through running it on your own machine.*
 | ພື້ນທີ່ດິສ / Disk space | ວ່າງ 3 GB ຂຶ້ນໄປ / at least 3 GB free |
 | ອິນເຕີເນັດ / Internet | ຕ້ອງມີຕອນຕິດຕັ້ງ ແລະ ຕອນ build ຄັ້ງທຳອິດ |
 
-> **ສຳຄັນ / Important:** ການ build ຄັ້ງທຳອິດຕ້ອງດາວໂຫລດປະມານ **700 MB**
+> **ສຳຄັນ / Important:** ຕ້ອງດາວໂຫລດປະມານ **400 MB** ທັງໝົດ
+> (image ຖານຂໍ້ມູນ 221 MB + ສ່ວນທີ່ build ເອງ ~150 MB)
 > ແນະນຳໃຫ້ເຮັດຢູ່ບ້ານ ຫຼື ບ່ອນທີ່ອິນເຕີເນັດໄວ **ກ່ອນວັນຮຽນ**
 >
-> *The first build downloads about 700 MB. Do this at home before class day.*
+> *About 400 MB total. Do this at home before class day.*
 
 ---
 
@@ -83,7 +84,47 @@ cd CY4IT-student
 
 ---
 
-## 4 · ສ້າງ ແລະ ແລ່ນ / Build and run
+## 4 · ດາວໂຫລດ image ຂອງຖານຂໍ້ມູນ / Get the database image
+
+ຖານຂໍ້ມູນມາເປັນໄຟລ໌ image ທີ່ມີຂໍ້ມູນທະນາຄານຕິດມາແລ້ວ (ປະມານ **221 MB**)
+ຕ້ອງໂຫລດເຂົ້າ Docker ກ່ອນ **ເຮັດຄັ້ງດຽວ**
+
+### ວິທີ ກ — ດາວໂຫລດດ້ວຍ gh (ແນະນຳ)
+
+ຕິດຕັ້ງ GitHub CLI ຈາກ <https://cli.github.com/> ແລ້ວ:
+
+```powershell
+gh auth login
+gh release download db-1.0 --repo nankehang/CY4IT-student --pattern "*.tar.gz"
+docker load -i cy4it-db-1.0.tar.gz
+```
+
+### ວິທີ ຂ — ຜູ້ສອນແຈກໄຟລ໌ໃຫ້ (USB / Drive)
+
+ວາງໄຟລ໌ `cy4it-db-1.0.tar.gz` ໄວ້ໃນໂຟລເດີຂອງໂປຣເຈັກ ແລ້ວ:
+
+```powershell
+docker load -i cy4it-db-1.0.tar.gz
+```
+
+### ກວດວ່າໂຫລດສຳເລັດ / Check it loaded
+
+```powershell
+docker image ls cy4it-db
+```
+
+ຕ້ອງເຫັນ:
+
+```
+REPOSITORY   TAG   SIZE
+cy4it-db     1.0   1.09GB
+```
+
+ຖ້າບໍ່ເຫັນແຖວນີ້ **ຢ່າໄປຂັ້ນຕໍ່ໄປ** — ຂັ້ນຕໍ່ໄປຈະລົ້ມທັນທີ
+
+---
+
+## 5 · ສ້າງ ແລະ ແລ່ນ / Build and run
 
 ຢູ່ໃນໂຟລເດີຂອງໂປຣເຈັກ ແລ່ນຄຳສັ່ງດຽວນີ້:
 
@@ -93,15 +134,16 @@ docker compose up -d --build
 
 ຄຳສັ່ງນີ້ຈະ:
 
-1. ດາວໂຫລດ image ຂອງຖານຂໍ້ມູນ (ມີຂໍ້ມູນທະນາຄານຕິດມາແລ້ວ)
-2. **build** ຕົວເວັບຈາກ source ທີ່ຢູ່ໃນໂຟລເດີ `app/` — ຂັ້ນຕອນນີ້ແມ່ນທ່ານສ້າງເອງ
+1. **build** ຕົວເວັບຈາກ source ທີ່ຢູ່ໃນໂຟລເດີ `app/` — ຂັ້ນຕອນນີ້ແມ່ນທ່ານສ້າງເອງ
+   (ດາວໂຫລດ Python + Flask ປະມານ 150 MB)
+2. ໃຊ້ image ຖານຂໍ້ມູນທີ່ທ່ານ load ໄວ້ໃນຂັ້ນຕອນທີ 4
 3. ເປີດທັງສອງ container ຂຶ້ນມາ
 
-ຄັ້ງທຳອິດໃຊ້ເວລາ **3-10 ນາທີ** ຂຶ້ນກັບຄວາມໄວອິນເຕີເນັດ ຄັ້ງຕໍ່ໄປໃຊ້ບໍ່ເຖິງ 30 ວິນາທີ
+ຄັ້ງທຳອິດໃຊ້ເວລາ **2-5 ນາທີ** ຄັ້ງຕໍ່ໄປໃຊ້ບໍ່ເຖິງ 30 ວິນາທີ
 
 ---
 
-## 5 · ກວດວ່າໃຊ້ໄດ້ແລ້ວ / Verify it works
+## 6 · ກວດວ່າໃຊ້ໄດ້ແລ້ວ / Verify it works
 
 ```powershell
 docker compose ps
@@ -111,8 +153,8 @@ docker compose ps
 
 ```
 NAME        STATUS                   PORTS
-cy4it-db    Up (healthy)             3306/tcp
-cy4it-web   Up                       0.0.0.0:8080->5000/tcp
+metrobank-db   Up (healthy)          3306/tcp
+metrobank-web  Up                    0.0.0.0:8080->5000/tcp
 ```
 
 ຈາກນັ້ນເປີດ browser ໄປທີ່:
@@ -126,7 +168,7 @@ cy4it-web   Up                       0.0.0.0:8080->5000/tcp
 
 ---
 
-## 6 · ຄຳສັ່ງທີ່ຕ້ອງຮູ້ / Commands you need
+## 7 · ຄຳສັ່ງທີ່ຕ້ອງຮູ້ / Commands you need
 
 | ຄຳສັ່ງ / Command | ເຮັດຫຍັງ / What it does |
 |---|---|
@@ -150,7 +192,7 @@ docker compose up -d
 
 ---
 
-## 7 · ແກ້ບັນຫາ / Troubleshooting
+## 8 · ແກ້ບັນຫາ / Troubleshooting
 
 ### `docker: command not found` ຫຼື ຕໍ່ engine ບໍ່ໄດ້
 
@@ -170,7 +212,17 @@ docker ps
 docker stop <ຊື່ container>
 ```
 
-### `cy4it-web` ຂຶ້ນເປັນ `Exited`
+### `pull access denied` ຫຼື `image not found` ຕອນ up
+
+ທ່ານຍັງບໍ່ໄດ້ load image ຂອງຖານຂໍ້ມູນ ກັບໄປເຮັດຂັ້ນຕອນທີ 4 ກ່ອນ ແລ້ວກວດດ້ວຍ:
+
+```powershell
+docker image ls cy4it-db
+```
+
+ຕ້ອງເຫັນແຖວ `cy4it-db  1.0` ຖ້າຍັງບໍ່ເຫັນ ແປວ່າ `docker load` ຍັງບໍ່ສຳເລັດ
+
+### `metrobank-web` ຂຶ້ນເປັນ `Exited`
 
 ອ່ານ log ເບິ່ງກ່ອນ:
 
@@ -213,7 +265,7 @@ docker compose up -d --build
 
 ---
 
-## 8 · ຈົບຄາບຮຽນແລ້ວ / After class
+## 9 · ຈົບຄາບຮຽນແລ້ວ / After class
 
 ```powershell
 docker compose down
@@ -223,12 +275,12 @@ docker compose down
 
 ```powershell
 docker compose down -v
-docker image rm cy4it-student-web
+docker image rm cy4it-student-web cy4it-db:1.0
 ```
 
 ---
 
-## 9 · ຂໍ້ຕົກລົງ / Ground rules
+## 10 · ຂໍ້ຕົກລົງ / Ground rules
 
 1. ແລ່ນຢູ່ໃນເຄື່ອງຂອງທ່ານເອງເທົ່ານັ້ນ — ບໍ່ເອົາຂຶ້ນ server ຫຼື internet
 2. ຂໍ້ມູນລູກຄ້າທັງໝົດໃນລະບົບເປັນ**ຂໍ້ມູນສົມມຸດ** ບໍ່ແມ່ນຂອງຄົນຈິງ
