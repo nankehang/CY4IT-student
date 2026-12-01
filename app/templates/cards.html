@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}ບັດຂອງຂ້ອຍ{% endblock %}
+
+{% block content %}
+<div class="crumb">ໜ້າຫຼັກ · ບັດຂອງຂ້ອຍ</div>
+<h1>ບັດຂອງຂ້ອຍ <span class="en">My cards</span></h1>
+<p class="lead">
+  ຂໍ້ມູນບັດເດບິດທີ່ຜູກກັບບັນຊີ {{ acc.account_no }} · Debit card linked to this account
+</p>
+
+<div class="cols c2">
+  <div>
+    <div class="bankcard">
+      <div class="bc-top">
+        <span class="bc-brand">{{ bank_name_lo }}</span>
+        <span class="bc-type">DEBIT</span>
+      </div>
+      <div class="bc-chip" aria-hidden="true"></div>
+      <div class="bc-pan mono">
+        {% if reveal %}{{ acc.card_no }}{% else %}{{ acc.card_no | mask }}{% endif %}
+      </div>
+      <div class="bc-bot">
+        <div>
+          <span>CARD HOLDER</span>
+          <b>{{ acc.full_name }}</b>
+        </div>
+        <div>
+          <span>VALID THRU</span>
+          <b class="mono">{{ acc.card_exp or '--/--' }}</b>
+        </div>
+        <div>
+          <span>CVV</span>
+          <b class="mono">{% if reveal %}{{ acc.cvv or '---' }}{% else %}•••{% endif %}</b>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>ຈຳກັດວົງເງິນ <span class="en">Card limits</span></h2>
+      <table class="kv">
+        <tr><th>ຖອນເງິນຕູ້ ATM ຕໍ່ວັນ</th><td class="r mono">3,000,000 {{ ccy }}</td></tr>
+        <tr><th>ຮູດຊື້ສິນຄ້າຕໍ່ວັນ</th><td class="r mono">10,000,000 {{ ccy }}</td></tr>
+        <tr><th>ຊຳລະອອນລາຍຕໍ່ວັນ</th><td class="r mono">5,000,000 {{ ccy }}</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>ຂໍ້ມູນຜູ້ຖືບັດ <span class="en">Cardholder information</span></h2>
+      <table class="kv">
+        <tr><th>ຊື່ຜູ້ຖືບັດ</th><td>{{ acc.full_name }}</td></tr>
+        <tr><th>ເລກບັນຊີ</th><td class="mono">{{ acc.account_no }}</td></tr>
+        <tr>
+          <th>ເລກບັດປະຈຳຕົວ</th>
+          <td class="mono">
+            {% if reveal %}
+              {{ acc.id_card or '-' }}
+            {% else %}
+              ••• ••• {{ (acc.id_card or '')[-4:] }}
+            {% endif %}
+          </td>
+        </tr>
+        <tr><th>ສາຂາທີ່ເປີດບັນຊີ</th><td>{{ acc.branch or '-' }}</td></tr>
+        <tr><th>ວັນທີເປີດບັນຊີ</th><td class="mono">{{ acc.opened_at or '-' }}</td></tr>
+        <tr>
+          <th>ສະຖານະບັນຊີ</th>
+          <td>
+            <span class="pill {{ 'green' if acc.status == 'Active' else 'red' }}">
+              {{ acc.status or 'Active' }}
+            </span>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>ແຈ້ງບັດເສຍ ຫຼື ອາຍັດບັດ <span class="en">Report a lost card</span></h2>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:14px">
+        ຫາກບັດຂອງທ່ານສູນຫາຍ ຫຼື ສົງໄສວ່າມີການໃຊ້ຜິດປົກກະຕິ
+        ກະລຸນາຕິດຕໍ່ສາຍດ່ວນ {{ hotline }} ທັນທີ ຫຼື ສ້າງຄຳຮ້ອງຜ່ານລະບົບ
+      </p>
+      <a class="btn" href="{{ url_for('create_ticket') }}">ສ້າງຄຳຮ້ອງ · Create a ticket</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

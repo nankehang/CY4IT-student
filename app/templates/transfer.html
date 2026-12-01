@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}ໂອນເງິນ{% endblock %}
+
+{% block content %}
+<div class="crumb">ໜ້າຫຼັກ / ໂອນເງິນ · Transfer</div>
+<h1>ໂອນເງິນພາຍໃນທະນາຄານ <span class="en">Internal transfer</span></h1>
+<p class="lead">ໂອນເງິນລະຫວ່າງບັນຊີ {{ bank_name_lo }} ບໍ່ມີຄ່າທຳນຽມ</p>
+
+{% if error %}
+  <div class="alert err">{{ error }}</div>
+{% endif %}
+
+<div class="cols c2">
+  <div class="card">
+    <h2>ລາຍລະອຽດການໂອນ <span class="en">Transfer details</span></h2>
+    <form method="post" autocomplete="off">
+      <div class="field">
+        <label for="from_id">ຈາກບັນຊີ <span class="en">From account</span></label>
+        <select id="from_id" name="from_id">
+          <option value="{{ acc.id }}">
+            ເງິນຝາກປະຢັດ {{ acc.account_no }} — ຄົງເຫຼືອ {{ acc.balance | money }} {{ ccy }}
+          </option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="to_account">ເລກບັນຊີປາຍທາງ <span class="en">To account</span></label>
+        <input type="text" id="to_account" name="to_account" autocomplete="off"
+               placeholder="ເຊັ່ນ 011-12-00-0391147-001" value="{{ request.form.to_account or '' }}">
+        <p class="hint">ປ້ອນເລກບັນຊີຂອງຜູ້ຮັບພາຍໃນທະນາຄານ</p>
+      </div>
+
+      <div class="field">
+        <label for="amount">ຈຳນວນເງິນ ({{ ccy }}) <span class="en">Amount</span></label>
+        <input type="text" id="amount" name="amount" autocomplete="off"
+               placeholder="0" value="{{ request.form.amount or '' }}">
+      </div>
+
+      <div class="field">
+        <label for="note">ບັນທຶກຊ່ວຍຈຳ <span class="en">Note (optional)</span></label>
+        <input type="text" id="note" name="note" autocomplete="off"
+               placeholder="ເຊັ່ນ ຄ່າອາຫານທ່ຽງ" value="{{ request.form.note or '' }}">
+      </div>
+
+      <button class="btn btn-primary btn-lg btn-block" type="submit">
+        ຢືນຢັນການໂອນເງິນ <span class="en">Confirm transfer</span>
+      </button>
+    </form>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>ບັນຊີທີ່ເຄີຍໂອນ <span class="en">Recent payees</span></h2>
+      <table>
+        <tbody>
+          <tr>
+            <td style="padding-left:0">
+              <div class="desc"><b>ມະນີ ຮັກຮຽນ</b><small class="mono">011-12-00-0391147-001</small></div>
+            </td>
+            <td class="r" style="padding-right:0"><span class="pill navy">ເງິນຝາກປະຢັດ</span></td>
+          </tr>
+          <tr>
+            <td style="padding-left:0">
+              <div class="desc"><b>ອານຸສອນ ພົມມະຈັນ</b><small class="mono">011-12-00-0773102-001</small></div>
+            </td>
+            <td class="r" style="padding-right:0"><span class="pill navy">ເງິນຝາກປະຢັດ</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>ວົງເງິນໂອນຄົງເຫຼືອມື້ນີ້ <span class="en">Daily limit</span></h2>
+      <div class="stat">
+        <div class="lbl">ໂອນໄດ້ອີກ</div>
+        <div class="val">200,000,000 {{ ccy }}</div>
+      </div>
+      <p class="hint" style="margin-top:12px">
+        ປັບວົງເງິນໄດ້ທີ່ເມນູຂໍ້ມູນສ່ວນຕົວ ການໂອນເກີນ 50,000,000 {{ ccy }}
+        ຕ້ອງຢືນຢັນດ້ວຍລະຫັດ OTP
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

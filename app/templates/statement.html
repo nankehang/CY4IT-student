@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}ລາຍການເຄື່ອນໄຫວ{% endblock %}
+
+{% block content %}
+<div class="crumb">ໜ້າຫຼັກ / ລາຍການເຄື່ອນໄຫວ · Statement</div>
+<h1>ລາຍການເຄື່ອນໄຫວ <span class="en">Account statement</span></h1>
+<p class="lead">ບັນຊີເງິນຝາກປະຢັດ {{ me.account_no }} · ຄົ້ນຫາໄດ້ຈາກຊື່ລາຍການ</p>
+
+{% if error %}
+  <div class="alert err">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <form method="get" class="searchbar" autocomplete="off">
+    <input type="text" name="q" value="{{ q }}" autocomplete="off" spellcheck="false"
+           placeholder="ຄົ້ນຫາລາຍການ ເຊັ່ນ ຄ່າໄຟຟ້າ, ໂອນເງິນ, ATM">
+    <button class="btn btn-primary" type="submit">ຄົ້ນຫາ · Search</button>
+    {% if q %}<a class="btn" href="{{ url_for('statement') }}">ລ້າງ · Clear</a>{% endif %}
+  </form>
+  {% if q %}
+    <p class="hint">ຜົນການຄົ້ນຫາຄຳວ່າ "{{ q }}" · ພົບ {{ txns | length }} ລາຍການ</p>
+  {% endif %}
+</div>
+
+<div class="card flush">
+  <table>
+    <thead>
+      <tr>
+        <th>ວັນທີ<span class="en">Date</span></th>
+        <th>ຊ່ອງທາງ<span class="en">Channel</span></th>
+        <th>ລາຍການ<span class="en">Description</span></th>
+        <th class="r">ຈຳນວນເງິນ ({{ ccy }})<span class="en">Amount</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in txns %}
+        <tr>
+          <td class="mono" style="white-space:nowrap">{{ t.txn_date }}</td>
+          <td><span class="pill">{{ t.channel }}</span></td>
+          <td class="desc">{{ t.description }}</td>
+          <td class="r amt {{ 'out' if t.amount | debit else 'in' }}">
+            {{ '' if t.amount | debit else '+' }}{{ t.amount | money }}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="empty">ບໍ່ພົບລາຍການທີ່ກົງກັບຄຳຄົ້ນຫາ</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<p class="hint">
+  ໝາຍເຫດ: ລາຍການທີ່ເຮັດຫຼັງເວລາ 22:00 ໂມງ ຈະສະແດງເປັນວັນທີຂອງມື້ຖັດໄປ
+  ຫາກພົບລາຍການທີ່ບໍ່ໄດ້ເຮັດດ້ວຍຕົນເອງ ກະລຸນາຕິດຕໍ່ {{ hotline }} ທັນທີ
+</p>
+{% endblock %}

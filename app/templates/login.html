@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ເຂົ້າສູ່ລະບົບ | {{ bank_name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="auth">
+
+  <section class="pitch">
+    <div class="logo">
+      <span class="mark"><img src="{{ url_for('static', filename='bank-logo.png') }}" alt="{{ bank_name }} logo"></span>
+      <span>{{ bank_name_lo }}<small>{{ bank_name | upper }} · INTERNET BANKING</small></span>
+    </div>
+
+    <h2>ຈັດການເງິນຂອງທ່ານໄດ້ທຸກບ່ອນ ທຸກເວລາ</h2>
+    <p>
+      ໂອນເງິນ ຈ່າຍບິນ ແລະ ກວດສອບລາຍການເຄື່ອນໄຫວຂອງບັນຊີໄດ້ຕະຫຼອດ 24 ຊົ່ວໂມງ<br>
+      <span style="opacity:.75">Manage your money anywhere, anytime</span>
+    </p>
+    <ul>
+      <li>ໂອນເງິນພາຍໃນທະນາຄານຟຣີ ບໍ່ຈຳກັດຈຳນວນຄັ້ງ</li>
+      <li>ແຈ້ງເຕືອນທຸກຄວາມເຄື່ອນໄຫວຂອງບັນຊີທັນທີ</li>
+      <li>ເບິ່ງລາຍການຍ້ອນຫຼັງໄດ້ 24 ເດືອນ</li>
+    </ul>
+    <p class="fine">
+      ທະນາຄານຈະບໍ່ຂໍລະຫັດຜ່ານ ຫຼື ລະຫັດ OTP ຜ່ານທາງໂທລະສັບ ອີເມວ ຫຼື SMS
+      ຫາກພົບສິ່ງຜິດປົກກະຕິ ກະລຸນາຕິດຕໍ່ {{ hotline }}
+    </p>
+  </section>
+
+  <section class="panel">
+    <div class="box">
+      <h1>ເຂົ້າສູ່ລະບົບ <span class="en">Sign in</span></h1>
+      <p class="lead">ກະລຸນາປ້ອນຊື່ຜູ້ໃຊ້ ແລະ ລະຫັດຜ່ານຂອງທ່ານ</p>
+
+      {% if error %}
+        <div class="alert err">{{ error }}</div>
+      {% endif %}
+
+      <form method="post" autocomplete="off">
+        <div class="field">
+          <label for="username">ຊື່ຜູ້ໃຊ້ <span class="en">Username</span></label>
+          <input type="text" id="username" name="username" autocomplete="off"
+                 spellcheck="false" autocapitalize="off"
+                 placeholder="ຊື່ຜູ້ໃຊ້ຂອງທ່ານ" value="{{ request.form.username or '' }}" autofocus>
+        </div>
+        <div class="field">
+          <label for="password">ລະຫັດຜ່ານ <span class="en">Password</span></label>
+          <input type="password" id="password" name="password" autocomplete="new-password"
+                 placeholder="ລະຫັດຜ່ານ">
+        </div>
+
+        <div class="row field">
+          <label><input type="checkbox" name="remember" value="1"> ຈື່ຊື່ຜູ້ໃຊ້ໄວ້</label>
+          <a href="#">ລືມລະຫັດຜ່ານ?</a>
+        </div>
+
+        <button class="btn btn-primary btn-block btn-lg" type="submit">
+          ເຂົ້າສູ່ລະບົບ <span class="en">Sign in</span>
+        </button>
+      </form>
+
+      <p class="foot" style="border:0;background:none;padding:0">
+        ຍັງບໍ່ມີບັນຊີຜູ້ໃຊ້? <a href="#">ສະໝັກໃຊ້ບໍລິການ</a><br>
+        © {{ now.year }} {{ bank_name_lo }} · ທະນາຄານສົມມຸດເພື່ອການຮຽນການສອນ
+      </p>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

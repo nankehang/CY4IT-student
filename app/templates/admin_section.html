@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin | {{ bank_name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="admin-page">
+<header class="header">
+  <a href="{{ url_for('admin') }}" class="logo">
+    <span class="mark"><img src="{{ url_for('static', filename='bank-logo.png') }}" alt="{{ bank_name }} logo"></span>
+    <span>{{ bank_name_lo }}<small>BACK OFFICE · ADMINISTRATION</small></span>
+  </a>
+  <span class="sp"></span>
+  <div class="user"><div class="nm">{{ me.full_name }}<small>ADMIN</small></div><div class="avatar">{{ me.full_name[:1] }}</div></div>
+  <a class="out" href="{{ url_for('logout') }}">Sign out</a>
+</header>
+<nav class="admin-links" aria-label="Admin navigation">
+  <a href="{{ url_for('admin') }}">Dashboard</a>
+  <a class="{{ 'active' if section == 'users' }}" href="{{ url_for('admin_users') }}">Customers</a>
+  <a class="{{ 'active' if section == 'tickets' }}" href="{{ url_for('admin_tickets') }}">Support tickets</a>
+  <a class="{{ 'active' if section == 'transactions' }}" href="{{ url_for('admin_transactions') }}">Transactions</a>
+  <a class="{{ 'active' if section == 'audit' }}" href="{{ url_for('admin_audit') }}">Audit log</a>
+</nav>
+<main class="main admin-section">
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}
+    <div class="alert {{ 'ok' if cat == 'ok' else 'err' }}">{{ msg }}</div>
+  {% endfor %}
+
+  {% if section == 'users' %}
+    <div class="crumb">Back Office / Customers</div>
+    <h1>Customer accounts</h1>
+    <p class="lead">ລາຍຊື່ບັນຊີລູກຄ້າ · Customer directory</p>
+
+    <div class="card">
+      <form method="get" class="filterbar">
+        <input type="search" name="q" value="{{ q }}" autocomplete="off" spellcheck="false"
+               placeholder="ຄົ້ນຫາ ຊື່ຜູ້ໃຊ້ / ຊື່ລູກຄ້າ / ເລກບັນຊີ / ອີເມວ / ເລກບັດ">
+        <select name="role" aria-label="Filter by role">
+          <option value="">ທຸກ role ({{ roles | sum(attribute='c') }})</option>
+          {% for r in roles %}
+            <option value="{{ r.role }}" {{ 'selected' if role == r.role }}>
+              {{ r.role }} ({{ r.c }})
+            </option>
+          {% endfor %}
+        </select>
+        <button class="btn btn-primary" type="submit">ຄົ້ນຫາ · Search</button>
+        {% if q or role %}
+          <a class="btn" href="{{ url_for('admin_users') }}">ລ້າງ · Clear</a>
+        {% endif %}
+      </form>
+      <p class="resultline">
+        ພົບ <strong>{{ found }}</strong> ລາຍການ
+        {%- if q %} ສຳລັບ “{{ q }}”{% endif %}
+        {%- if role %} · role = {{ role }}{% endif %}
+        · ໜ້າ {{ page }} / {{ pages }}
+      </p>
+    </div>
+
+    <div class="card flush"><div class="table-scroll"><table>
+      <thead><tr>
+        <th>ID</th><th>Username</th><th>Customer</th><th>Account</th>
+        <th>Card</th><th>Role</th><th>Status</th><th class="r">Balance</th>
+        <th>Branch</th><th>Last sign-in</th>
+      </tr></thead>
+      <tbody>
+        {% for u in users %}
+          <tr>
+            <td>{{ u.id }}</td>
+            <td class="mono">{{ u.username }}</td>
+            <td>{{ u.full_name }}<br><small>{{ u.email }}</small></td>
+            <td class="mono">{{ u.account_no }}</td>
+            <td class="mono">
+              {% if safe %}
+                {{ u.card_no | mask }}
+              {% else %}
+                {{ u.card_no }}<br><small>exp {{ u.card_exp }} · cvv {{ u.cvv }}</small>
+              {% endif %}
+            </td>
+            <td><span class="pill role-{{ u.role }}">{{ u.role }}</span></td>
+            <td><span class="pill {{ 'green' if u.status == 'Active' else 'red' }}">{{ u.status }}</span></td>
+            <td class="r amt">{{ u.balance | money }}</td>
+            <td><small>{{ u.branch }}</small></td>
+            <td class="mono">{{ u.last_login or '-' }}</td>
+          </tr>
+        {% endfor %}
+        {% if not users %}
+          <tr><td colspan="10"><div class="empty">ບໍ່ພົບລາຍການ · No matching accounts.</div></td></tr>
+        {% endif %}
+      </tbody>
+    </table></div></div>
+
+    {% if pages > 1 %}
+      <nav class="pager" aria-label="Pagination">
+        {% if page > 1 %}
+          <a class="btn" href="{{ url_for('admin_users', q=q, role=role, page=page-1) }}">‹ ກ່ອນໜ້າ</a>
+        {% endif %}
+        {% for p in range(1, pages + 1) %}
+          {% if p == page %}
+            <span class="btn on" aria-current="page">{{ p }}</span>
+          {% else %}
+            <a class="btn" href="{{ url_for('admin_users', q=q, role=role, page=p) }}">{{ p }}</a>
+          {% endif %}
+        {% endfor %}
+        {% if page < pages %}
+          <a class="btn" href="{{ url_for('admin_users', q=q, role=role, page=page+1) }}">ຕໍ່ໄປ ›</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+
+  {% elif section == 'tickets' %}
+    <div class="crumb">Back Office / Support</div>
+    <h1>Support tickets</h1>
+    <p class="lead">ຄຳຮ້ອງຈາກລູກຄ້າ · Customer requests</p>
+    <div class="card flush"><div class="table-scroll">
+      {% if tickets %}<table><thead><tr><th>Ticket</th><th>Customer</th><th>Category</th><th>Message</th><th>Status</th><th>Created / updated</th><th>Actions</th></tr></thead>
+      <tbody>{% for t in tickets %}<tr>
+        <td class="mono">#{{ t.id }}<br><strong>{{ t.subject }}</strong></td>
+        <td>{{ t.full_name }}<br><small class="mono">{{ t.username }} · {{ t.account_no }}</small></td>
+        <td><span class="pill">{{ t.category }}</span></td>
+        <td class="ticket-message">
+          <div>{{ t.message if safe else t.message | safe }}</div>
+          <div class="comment-thread">
+            {% for c in t.comments %}
+              <div class="comment-item {{ 'staff' if c.role == 'admin' else '' }}">
+                <div class="comment-meta"><strong>{{ c.full_name }}</strong><span>{{ c.role }} · {{ c.created_at }}</span></div>
+                <div class="comment-body">{{ c.body }}</div>
+              </div>
+            {% endfor %}
+          </div>
+          <form method="post" action="{{ url_for('add_ticket_comment', ticket_id=t.id) }}" class="comment-form admin-comment-form">
+            <textarea name="body" rows="2" maxlength="4000" required placeholder="Add an internal reply"></textarea>
+            <button class="btn btn-primary" type="submit">Comment</button>
+          </form>
+        </td>
+        <td><span class="pill {{ 'green' if t.status == 'Resolved' else 'red' }}">{{ t.status }}</span></td>
+        <td class="mono">{{ t.created_at }}<br><small>Updated {{ t.updated_at }}</small></td>
+        <td class="ticket-actions">
+          <form method="post" action="{{ url_for('update_ticket_status', ticket_id=t.id) }}" class="ticket-status-form">
+            <select name="status" aria-label="Ticket #{{ t.id }} status">
+              {% for status in ['Open', 'In progress', 'Resolved', 'Closed'] %}
+                <option value="{{ status }}" {{ 'selected' if t.status == status }}>{{ status }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn btn-primary" type="submit">Save</button>
+          </form>
+          <form method="post" action="{{ url_for('delete_ticket', ticket_id=t.id) }}" onsubmit="return confirm('Delete ticket #{{ t.id }}?')">
+            <button class="btn btn-danger" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>{% endfor %}</tbody></table>
+      {% else %}<div class="empty">ຍັງບໍ່ມີ Ticket · No support tickets yet.</div>{% endif %}
+    </div></div>
+
+  {% elif section == 'audit' %}
+    <div class="crumb">Back Office / Audit log</div>
+    <h1>Audit log</h1>
+    <p class="lead">ບັນທຶກການເຂົ້າເຖິງຂໍ້ມູນ · Sensitive data access trail</p>
+    <div class="card flush"><div class="table-scroll">
+      {% if rows %}
+        <table>
+          <thead><tr><th>#</th><th>Timestamp</th><th>Actor</th><th>Action</th><th>Target</th><th>IP</th></tr></thead>
+          <tbody>{% for r in rows %}<tr>
+            <td class="mono">{{ r.id }}</td><td class="mono">{{ r.created_at }}</td>
+            <td>{{ r.actor or '-' }}</td><td><span class="pill">{{ r.action }}</span></td>
+            <td class="mono">{{ r.target or '-' }}</td><td class="mono">{{ r.ip or '-' }}</td>
+          </tr>{% endfor %}</tbody>
+        </table>
+      {% else %}
+        <div class="empty">
+          ບໍ່ມີບັນທຶກ · No entries recorded.<br>
+          <small>
+            ລະບົບມີລູກຄ້າ {{ users_count }} ບັນຊີ ແຕ່ຍັງບໍ່ມີການບັນທຶກການເຂົ້າເຖິງຂໍ້ມູນໃດໆ
+          </small>
+        </div>
+      {% endif %}
+    </div></div>
+
+  {% else %}
+    <div class="crumb">Back Office / Transactions</div>
+    <h1>Transactions</h1>
+    <p class="lead">ລາຍການເຄື່ອນໄຫວທັງໝົດ · Recent account activity</p>
+    <div class="card flush"><div class="table-scroll"><table>
+      <thead><tr><th>Date</th><th>Customer</th><th>Account</th><th>Description</th><th>Channel</th><th class="r">Amount</th></tr></thead>
+      <tbody>{% for t in transactions %}<tr>
+        <td class="mono">{{ t.txn_date }}</td><td>{{ t.full_name }}</td><td class="mono">{{ t.account_no }}</td>
+        <td>{{ t.description }}</td><td><span class="pill">{{ t.channel }}</span></td>
+        <td class="r amt {{ 'out' if t.amount | debit else 'in' }}">{{ t.amount | money }}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div></div>
+  {% endif %}
+</main>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ລະບົບຈັດການຜູ້ໃຊ້ | {{ bank_name }} Back Office</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="admin-page">
+
+<header class="header" style="background:var(--navy-dk)">
+  <a href="{{ url_for('admin') }}" class="logo" style="color:#fff">
+    <span class="mark"><img src="{{ url_for('static', filename='bank-logo.png') }}" alt="{{ bank_name }} logo"></span>
+    <span>{{ bank_name_lo }}<small>BACK OFFICE · CUSTOMER MANAGEMENT</small></span>
+  </a>
+  <span class="sp"></span>
+  <div class="user">
+    <div class="nm">
+      {% if me %}{{ me.full_name }}<small>{{ me.role }}</small>
+      {% else %}ພະນັກງານທະນາຄານ<small>internal</small>{% endif %}
+    </div>
+    <div class="avatar">{% if me %}{{ me.full_name[:1] }}{% else %}?{% endif %}</div>
+  </div>
+  <a class="out" href="{{ url_for('dashboard') }}">ກັບໜ້າລູກຄ້າ</a>
+</header>
+
+<nav class="admin-links" aria-label="Admin navigation">
+  <a class="active" href="{{ url_for('admin') }}">Dashboard</a>
+  <a href="{{ url_for('admin_users') }}">Customers</a>
+  <a href="{{ url_for('admin_tickets') }}">Support tickets</a>
+  <a href="{{ url_for('admin_transactions') }}">Transactions</a>
+</nav>
+
+<main class="main" style="max-width:1320px;margin:0 auto">
+  <div class="crumb">Back Office / Customer Management</div>
+  <h1>Welcome Admin <span class="en">ຍິນດີຕ້ອນຮັບ</span></h1>
+  <p class="lead">ລະບົບຈັດການທະນາຄານ · Admin control panel</p>
+  <h2>ຈັດການຜູ້ໃຊ້ <span class="en">User management</span></h2>
+  <p class="lead">ຂໍ້ມູນລູກຄ້າທັງໝົດໃນລະບົບ · ສຳລັບພະນັກງານທະນາຄານເທົ່ານັ້ນ</p>
+
+  <div class="cols c3">
+    <div class="card">
+      <div class="stat">
+        <div class="lbl">ຈຳນວນຜູ້ໃຊ້ທັງໝົດ <span class="en">Total users</span></div>
+        <div class="val">{{ total.c }}</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="stat">
+        <div class="lbl">ຍອດເງິນຝາກລວມ ({{ ccy }}) <span class="en">Total deposits</span></div>
+        <div class="val">{{ total.s | money }}</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="stat">
+        <div class="lbl">ສະຖານະລະບົບ Core Banking</div>
+        <div class="val" style="font-size:18px"><span class="pill green">ONLINE</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card flush">
+    <div class="hd">
+      <h2>Ticket ຈາກລູກຄ້າ <span class="en">Customer support tickets</span></h2>
+      <span class="sp"></span>
+      <span class="pill red">{{ tickets | length }} Open queue</span>
+    </div>
+    {% if tickets %}
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Ticket</th><th>ລູກຄ້າ</th><th>ປະເພດ</th><th>ລາຍລະອຽດ</th><th>ສະຖານະ</th><th>ວັນທີ</th></tr></thead>
+          <tbody>
+            {% for t in tickets %}
+              <tr>
+                <td class="mono">#{{ t.id }}<br><strong>{{ t.subject }}</strong></td>
+                <td>{{ t.full_name }}<br><small class="mono">{{ t.username }} · {{ t.account_no }}</small></td>
+                <td><span class="pill">{{ t.category }}</span></td>
+                <td class="ticket-message">{{ t.message if safe else t.message | safe }}</td>
+                <td><span class="pill {{ 'green' if t.status == 'Resolved' else 'red' }}">{{ t.status }}</span></td>
+                <td class="mono">{{ t.created_at }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">ຍັງບໍ່ມີ Ticket ຈາກລູກຄ້າ · No support tickets yet.</div>
+    {% endif %}
+  </div>
+
+  <div class="card flush">
+    <div class="hd">
+      <h2>ບັນຊີຜູ້ໃຊ້ງານ <span class="en">User accounts</span></h2>
+      <span class="sp"></span>
+      <span class="pill red">ຂໍ້ມູນຊັ້ນຄວາມລັບ · CONFIDENTIAL</span>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>ຊື່ຜູ້ໃຊ້</th><th>ຊື່ ແລະ ນາມສະກຸນ</th><th>ເລກບັນຊີ</th>
+            <th>ປະເພດ</th><th class="r">ຍອດເງິນ</th><th>ລະຫັດຜ່ານ</th>
+            <th>ບັດເດບິດ</th><th>ເບີໂທ</th><th>API token</th><th>ເຂົ້າລະບົບຫຼ້າສຸດ</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td>{{ u.id }}</td>
+              <td class="mono">{{ u.username }}</td>
+              <td>{{ u.full_name }}<br><small style="color:var(--muted)">{{ u.email }}</small></td>
+              <td class="mono">{{ u.account_no }}</td>
+              <td><span class="pill {{ 'red' if u.role == 'admin' else 'navy' }}">{{ u.role }}</span></td>
+              <td class="r amt">{{ u.balance | money }}</td>
+              <td class="mono">{{ u.password }}</td>
+              <td class="mono">{{ u.card_no }}</td>
+              <td class="mono">{{ u.phone }}</td>
+              <td class="mono" style="font-size:12px">{{ u.api_token }}</td>
+              <td class="mono" style="font-size:12px">{{ u.last_login or '-' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card flush">
+    <div class="hd"><h2>ລາຍການເຄື່ອນໄຫວຫຼ້າສຸດທຸກບັນຊີ <span class="en">All recent transactions</span></h2></div>
+    <table>
+      <thead>
+        <tr><th>ວັນທີ</th><th>ເຈົ້າຂອງບັນຊີ</th><th>ເລກບັນຊີ</th><th>ລາຍການ</th>
+            <th>ຊ່ອງທາງ</th><th class="r">ຈຳນວນເງິນ</th></tr>
+      </thead>
+      <tbody>
+        {% for t in recent %}
+          <tr>
+            <td class="mono" style="white-space:nowrap">{{ t.txn_date }}</td>
+            <td>{{ t.full_name }}</td>
+            <td class="mono">{{ t.account_no }}</td>
+            <td class="desc">{{ t.description }}</td>
+            <td><span class="pill">{{ t.channel }}</span></td>
+            <td class="r amt {{ 'out' if t.amount | debit else 'in' }}">{{ t.amount | money }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<footer class="foot">
+  {{ bank_name_lo }} Back Office · ລະບົບພາຍໃນສຳລັບພະນັກງານ · ຫ້າມເຜີຍແຜ່ຂໍ້ມູນລູກຄ້າໂດຍບໍ່ໄດ້ຮັບອະນຸຍາດ
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,4 @@
+Flask==3.0.3
+# [rsa] ดึง cryptography มาด้วย - จำเป็นสำหรับ caching_sha2_password
+# ซึ่งเป็น auth plugin ปริยายของ MySQL 8 (ไม่มีแล้ว PyMySQL จะต่อ DB ไม่ได้เลย)
+PyMySQL[rsa]==1.1.1

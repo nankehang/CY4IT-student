@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}ສ້າງ Ticket{% endblock %}
+
+{% block content %}
+<div class="crumb">ໜ້າຫຼັກ / ສູນຊ່ວຍເຫຼືອ</div>
+<h1>ສ້າງ Ticket <span class="en">Contact support</span></h1>
+<p class="lead">ສົ່ງຄຳຖາມ ຫຼື ແຈ້ງບັນຫາໃຫ້ທີມງານທະນາຄານ · Create a support request</p>
+
+{% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+
+<div class="cols c2">
+  <div class="card">
+    <h2>ລາຍລະອຽດຄຳຮ້ອງ <span class="en">Ticket details</span></h2>
+    <form method="post">
+      <div class="field">
+        <label for="subject">ຫົວຂໍ້ <span class="en">Subject</span></label>
+        <input id="subject" name="subject" type="text" maxlength="120" required
+               placeholder="ສະຫຼຸບບັນຫາຂອງທ່ານ" value="{{ request.form.get('subject', '') }}">
+      </div>
+      <div class="field">
+        <label for="category">ປະເພດ <span class="en">Category</span></label>
+        <select id="category" name="category">
+          {% for value, label in [('Account','ບັນຊີ / Account'), ('Card','ບັດ / Card'), ('Transfer','ການໂອນ / Transfer'), ('Digital banking','ທະນາຄານອອນລາຍ / Digital banking'), ('General','ທົ່ວໄປ / General')] %}
+            <option value="{{ value }}" {{ 'selected' if request.form.get('category') == value }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="message">ລາຍລະອຽດ <span class="en">Message</span></label>
+        <textarea id="message" name="message" rows="6" maxlength="5000" required
+                  placeholder="ຂຽນລາຍລະອຽດບັນຫາຂອງທ່ານ">{{ request.form.get('message', '') }}</textarea>
+        <p class="hint">ກະລຸນາຢ່າສົ່ງລະຫັດຜ່ານ ຫຼື OTP · Do not include your password or OTP.</p>
+      </div>
+      <button class="btn btn-primary btn-lg" type="submit">ສົ່ງ Ticket <span class="en">Submit ticket</span></button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Ticket ຂອງຂ້ອຍ <span class="en">My recent tickets</span></h2>
+    {% if mine %}
+      <div class="ticket-list">
+        {% for t in mine %}
+          <article class="ticket-row">
+            <div class="ticket-row-top"><strong>#{{ t.id }} · {{ t.subject }}</strong><span class="pill {{ 'green' if t.status == 'Resolved' else 'navy' }}">{{ t.status }}</span></div>
+            <div class="hint">{{ t.category }} · {{ t.created_at }}</div>
+            <div class="comment-thread">
+              {% for c in t.comments %}
+                <div class="comment-item {{ 'staff' if c.role == 'admin' else '' }}">
+                  <div class="comment-meta"><strong>{{ c.full_name }}</strong><span>{{ 'Bank support' if c.role == 'admin' else 'You' }} · {{ c.created_at }}</span></div>
+                  <div class="comment-body">{{ c.body }}</div>
+                </div>
+              {% endfor %}
+            </div>
+            <form method="post" action="{{ url_for('add_ticket_comment', ticket_id=t.id) }}" class="comment-form">
+              <textarea name="body" rows="2" maxlength="4000" required placeholder="ຂຽນຄຳຕອບ / Add a reply"></textarea>
+              <button class="btn btn-primary" type="submit">Reply</button>
+            </form>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty">ທ່ານຍັງບໍ່ມີ Ticket · No tickets submitted yet.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

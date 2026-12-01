@@ -1,0 +1,40 @@
+# Metro Bank demo - ສຳລັບຜູ້ຮຽນ / student edition
+#
+#   docker compose up -d --build     ສ້າງ ແລະ ແລ່ນ / build and run
+#   docker compose ps                ເບິ່ງສະຖານະ / check status
+#   docker compose down              ຢຸດ / stop
+#
+services:
+  db:
+    # image ນີ້ມີຂໍ້ມູນທະນາຄານຕິດມາແລ້ວ ບໍ່ຕ້ອງ import ຫຍັງ
+    # this image already contains the bank data
+    image: ghcr.io/nankehang/cy4it-db:1.0
+    container_name: cy4it-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: siammetro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  web:
+    # ສ່ວນນີ້ຜູ້ຮຽນ build ເອງຈາກ source ໃນ ./app
+    # you build this one yourself from the source in ./app
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: cy4it-web
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASS: root
+      DB_NAME: siammetro
+    ports:
+      - "8080:5000"
+    volumes:
+      - ./app:/app

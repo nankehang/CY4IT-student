@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}ຂໍ້ມູນສ່ວນຕົວ{% endblock %}
+
+{% block content %}
+<div class="crumb">ໜ້າຫຼັກ / ຂໍ້ມູນສ່ວນຕົວ · Profile</div>
+<h1>ຂໍ້ມູນສ່ວນຕົວ <span class="en">My profile</span></h1>
+<p class="lead">ແກ້ໄຂຂໍ້ມູນສຳລັບຕິດຕໍ່ ແລະ ການແຈ້ງເຕືອນຂອງບັນຊີ {{ acc.account_no }}</p>
+
+<div class="cols c2">
+  <div class="card">
+    <h2>ຂໍ້ມູນສຳລັບຕິດຕໍ່ <span class="en">Contact information</span></h2>
+    <form method="post" autocomplete="off">
+      <div class="field">
+        <label for="full_name">ຊື່ ແລະ ນາມສະກຸນ <span class="en">Full name</span></label>
+        <input type="text" id="full_name" name="full_name" value="{{ acc.full_name }}"
+               autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="email">ອີເມວ <span class="en">Email</span></label>
+        <input type="email" id="email" name="email" value="{{ acc.email }}"
+               autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="phone">ເບີໂທລະສັບມືຖື <span class="en">Mobile phone</span></label>
+        <input type="text" id="phone" name="phone" value="{{ acc.phone }}"
+               autocomplete="off">
+        <p class="hint">ໃຊ້ສຳລັບຮັບລະຫັດ OTP ແລະ ການແຈ້ງເຕືອນຄວາມເຄື່ອນໄຫວຂອງບັນຊີ</p>
+      </div>
+      <button class="btn btn-primary" type="submit">
+        ບັນທຶກການປ່ຽນແປງ <span class="en">Save changes</span>
+      </button>
+    </form>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>ຄວາມປອດໄພ <span class="en">Security</span></h2>
+      <table>
+        <tbody>
+          <tr>
+            <td style="padding-left:0">ລະຫັດຜ່ານ<br><small style="color:var(--muted)">ປ່ຽນຫຼ້າສຸດ 92 ມື້ກ່ອນ</small></td>
+            <td class="r" style="padding-right:0"><a href="#">ປ່ຽນ</a></td>
+          </tr>
+          <tr>
+            <td style="padding-left:0">ຢືນຢັນຕົວຕົນສອງຂັ້ນ<br><small style="color:var(--muted)">SMS OTP</small></td>
+            <td class="r" style="padding-right:0"><span class="pill green">ເປີດໃຊ້ງານ</span></td>
+          </tr>
+          <tr>
+            <td style="padding-left:0">ອຸປະກອນທີ່ເຊື່ອຖື<br><small style="color:var(--muted)">2 ອຸປະກອນ</small></td>
+            <td class="r" style="padding-right:0"><a href="#">ຈັດການ</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>ປະເພດຜູ້ໃຊ້ງານ <span class="en">Account role</span></h2>
+      <p style="margin:0">
+        <span class="pill {{ 'red' if acc.role == 'admin' else 'navy' }}">{{ acc.role }}</span>
+      </p>
+      <p class="hint" style="margin-top:10px">
+        ປະເພດຜູ້ໃຊ້ງານກຳນົດໂດຍທະນາຄານ ຫາກຕ້ອງການປ່ຽນແປງ ກະລຸນາຕິດຕໍ່ສາຂາ
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

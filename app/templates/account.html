@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}ລາຍລະອຽດບັນຊີ{% endblock %}
+
+{% block content %}
+<div class="crumb">ໜ້າຫຼັກ / ລາຍລະອຽດບັນຊີ · Account details</div>
+<h1>ບັນຊີເງິນຝາກປະຢັດ {{ acc.account_no }}</h1>
+<p class="lead">ຂໍ້ມູນບັນຊີ ແລະ ລາຍການເຄື່ອນໄຫວທັງໝົດ</p>
+
+<div class="cols c2">
+  <div class="card">
+    <h2>ຂໍ້ມູນບັນຊີ <span class="en">Account information</span></h2>
+    <table>
+      <tbody>
+        <tr><td style="color:var(--muted);padding-left:0">ຊື່ບັນຊີ / Account name</td><td class="r" style="padding-right:0">{{ acc.full_name }}</td></tr>
+        <tr><td style="color:var(--muted);padding-left:0">ເລກບັນຊີ / Account no.</td><td class="r mono" style="padding-right:0">{{ acc.account_no }}</td></tr>
+        <tr><td style="color:var(--muted);padding-left:0">ປະເພດບັນຊີ / Type</td><td class="r" style="padding-right:0">ເງິນຝາກປະຢັດ</td></tr>
+        <tr><td style="color:var(--muted);padding-left:0">ສາຂາທີ່ເປີດບັນຊີ / Branch</td><td class="r" style="padding-right:0">ສາຂາ ດົງໂດກ</td></tr>
+        <tr><td style="color:var(--muted);padding-left:0">ຍອດເງິນຄົງເຫຼືອ / Balance</td><td class="r amt" style="padding-right:0">{{ acc.balance | money }} {{ ccy }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>ຂໍ້ມູນຜູ້ຖືບັນຊີ ແລະ ບັດ <span class="en">Card holder</span></h2>
+    <table>
+      <tbody>
+        <tr><td style="color:var(--muted);padding-left:0">ອີເມວ / Email</td><td class="r" style="padding-right:0">{{ acc.email }}</td></tr>
+        <tr><td style="color:var(--muted);padding-left:0">ເບີໂທ / Phone</td><td class="r mono" style="padding-right:0">{{ acc.phone }}</td></tr>
+        <tr><td style="color:var(--muted);padding-left:0">ບັດເດບິດ / Debit card</td><td class="r mono" style="padding-right:0">{{ acc.card_no }}</td></tr>
+        <tr><td style="color:var(--muted);padding-left:0">ປະເພດຜູ້ໃຊ້ / Role</td><td class="r" style="padding-right:0"><span class="pill {{ 'red' if acc.role == 'admin' else 'navy' }}">{{ acc.role }}</span></td></tr>
+        <tr><td style="color:var(--muted);padding-left:0">ເຂົ້າລະບົບຫຼ້າສຸດ / Last sign-in</td><td class="r mono" style="padding-right:0">{{ acc.last_login or '-' }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card flush">
+  <div class="hd">
+    <h2>ລາຍການເຄື່ອນໄຫວ <span class="en">Transactions</span></h2>
+    <span class="sp"></span>
+    <span class="pill">{{ txns | length }} ລາຍການ</span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>ວັນທີ<span class="en">Date</span></th>
+        <th>ລາຍການ<span class="en">Description</span></th>
+        <th>ຊ່ອງທາງ<span class="en">Channel</span></th>
+        <th class="r">ຈຳນວນເງິນ ({{ ccy }})<span class="en">Amount</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in txns %}
+        <tr>
+          <td class="mono" style="white-space:nowrap">{{ t.txn_date }}</td>
+          <td class="desc">{{ t.description }}</td>
+          <td><span class="pill">{{ t.channel }}</span></td>
+          <td class="r amt {{ 'out' if t.amount | debit else 'in' }}">
+            {{ '' if t.amount | debit else '+' }}{{ t.amount | money }}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="empty">ບໍ່ມີລາຍການເຄື່ອນໄຫວ</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
