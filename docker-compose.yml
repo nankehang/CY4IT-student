@@ -10,9 +10,9 @@ services:
     # this image already contains the bank data
     #
     # ຕ້ອງ docker load ຈາກໄຟລ໌ກ່ອນ ບໍ່ແມ່ນ pull ຈາກ internet:
-    #     docker load -i cy4it-db-1.0.tar.gz
+    #     docker load -i cy4it-db-1.1.tar.gz
     # ດາວໂຫລດໄຟລ໌ນັ້ນໄດ້ຈາກ GitHub Release (ອ່ານ README ຂັ້ນຕອນທີ 4)
-    image: cy4it-db:1.0
+    image: cy4it-db:1.1
     # never = ບໍ່ຕ້ອງລອງ pull ຈາກ internet ຈະໄດ້ error ທີ່ອ່ານເຂົ້າໃຈເລີຍຖ້າຍັງບໍ່ໄດ້ load
     pull_policy: never
     container_name: metrobank-db

@@ -95,16 +95,16 @@ cd CY4IT-student
 
 ```powershell
 gh auth login
-gh release download db-1.0 --repo nankehang/CY4IT-student --pattern "*.tar.gz"
-docker load -i cy4it-db-1.0.tar.gz
+gh release download db-1.1 --repo nankehang/CY4IT-student --pattern "*.tar.gz"
+docker load -i cy4it-db-1.1.tar.gz
 ```
 
 ### ວິທີ ຂ — ຜູ້ສອນແຈກໄຟລ໌ໃຫ້ (USB / Drive)
 
-ວາງໄຟລ໌ `cy4it-db-1.0.tar.gz` ໄວ້ໃນໂຟລເດີຂອງໂປຣເຈັກ ແລ້ວ:
+ວາງໄຟລ໌ `cy4it-db-1.1.tar.gz` ໄວ້ໃນໂຟລເດີຂອງໂປຣເຈັກ ແລ້ວ:
 
 ```powershell
-docker load -i cy4it-db-1.0.tar.gz
+docker load -i cy4it-db-1.1.tar.gz
 ```
 
 ### ກວດວ່າໂຫລດສຳເລັດ / Check it loaded
@@ -117,7 +117,7 @@ docker image ls cy4it-db
 
 ```
 REPOSITORY   TAG   SIZE
-cy4it-db     1.0   1.09GB
+cy4it-db     1.1   1.09GB
 ```
 
 ຖ້າບໍ່ເຫັນແຖວນີ້ **ຢ່າໄປຂັ້ນຕໍ່ໄປ** — ຂັ້ນຕໍ່ໄປຈະລົ້ມທັນທີ
@@ -220,7 +220,7 @@ docker stop <ຊື່ container>
 docker image ls cy4it-db
 ```
 
-ຕ້ອງເຫັນແຖວ `cy4it-db  1.0` ຖ້າຍັງບໍ່ເຫັນ ແປວ່າ `docker load` ຍັງບໍ່ສຳເລັດ
+ຕ້ອງເຫັນແຖວ `cy4it-db  1.1` ຖ້າຍັງບໍ່ເຫັນ ແປວ່າ `docker load` ຍັງບໍ່ສຳເລັດ
 
 ### `metrobank-web` ຂຶ້ນເປັນ `Exited`
 
@@ -275,7 +275,7 @@ docker compose down
 
 ```powershell
 docker compose down -v
-docker image rm cy4it-student-web cy4it-db:1.0
+docker image rm cy4it-student-web cy4it-db:1.1
 ```
 
 ---
